@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Турнир по пляжному волейболу</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom-color: #007bff;
+            color: #007bff;
+        }
+
+        .tab:disabled {
+            background: #f8f9fa;
+            color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-lg {
+            padding: 15px 30px;
+            font-size: 18px;
+        }
+
+        .players-list {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .player-item {
+            background: white;
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .round-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .round-table th,
+        .round-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .round-table th {
+            background: #007bff;
+            color: white;
+            font-weight: 600;
+        }
+
+        .round-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .round-table tr:hover {
+            background: #e3f2fd;
+        }
+
+        .score-input {
+            width: 60px;
+            padding: 6px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .score-input:focus {
+            outline: none;
+            border-color: #007bff;
+            background: #fff3cd;
+        }
+
+        .group-header {
+            background: #28a745;
+            color: white;
+            padding: 15px;
+            margin: 20px 0 0 0;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .total-score {
+            background: #ffc107;
+            font-weight: bold;
+            color: #212529;
+        }
+
+
+
+        .final-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .group-result {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .notification {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ТТ</h1>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab(event, 'setup')">Настройка</button>
+            <button class="tab" id="round1Tab" onclick="showTab(event, 'round1')" disabled>Круг 1</button>
+            <button class="tab" id="round2Tab" onclick="showTab(event, 'round2')" disabled>Круг 2</button>
+            <button class="tab" id="round3Tab" onclick="showTab(event, 'round3')" disabled>Круг 3</button>
+            <button class="tab" id="resultsTab" onclick="showTab(event, 'results')" disabled>Итоги</button>
+        </div>
+
+        <!-- Настройка -->
+        <div id="setup" class="tab-content active">
+            <h2>⚙️ Настройка турнира</h2>
+            
+            <div class="form-group">
+                <label for="playerName">Добавить игрока:</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="playerName" placeholder="Введите имя игрока" onkeypress="if(event.key==='Enter') addPlayer()" style="flex: 1;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <label style="margin: 0; font-size: 14px;">
+                            <input type="radio" name="playerGender" value="male" checked style="margin-right: 5px;">
+                            Муж
+                        </label>
+                        <label style="margin: 0; font-size: 14px;">
+                            <input type="radio" name="playerGender" value="female" style="margin-right: 5px;">
+                            Жен
+                        </label>
+                    </div>
+                    <button class="btn" onclick="addPlayer()">Добавить</button>
+                </div>
+            </div>
+
+            <div class="score-settings">
+                <div class="form-group">
+                    <label for="round1Score">Максимум очков - Круг 1:</label>
+                    <input type="number" id="round1Score" value="15" min="5" max="30">
+                </div>
+                <div class="form-group">
+                    <label for="round2Score">Максимум очков - Круг 2:</label>
+                    <input type="number" id="round2Score" value="11" min="5" max="30">
+                </div>
+                <div class="form-group">
+                    <label for="round3Score">Максимум очков - Круг 3:</label>
+                    <input type="number" id="round3Score" value="15" min="5" max="30">
+                </div>
+            </div>
+
+            <div class="players-list">
+                <h3>👥 Список игроков (<span id="playerCount">0</span>):</h3>
+                <div id="playersList"></div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-success" id="generateGroups" onclick="generateGroups()" disabled>
+                    🎲 Сгенерировать группы
+                </button>
+                <button class="btn" onclick="clearAll()" style="margin-left: 20px;">
+                    🗑️ Сбросить данные
+                </button>
+            </div>
+
+            <!-- Предпросмотр групп -->
+            <div id="groupsPreview" style="display: none; margin-top: 30px;">
+                <h3>👥 Предпросмотр групп</h3>
+                <div id="groupsPreviewContent"></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="regenerateGroups()">🔄 Пересоздать группы</button>
+                    <button class="btn" onclick="clearAll()" style="margin-left: 10px;">🗑️ Сбросить турнир</button>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-success btn-lg" id="startTournament" onclick="startFirstRound()" disabled>
+                        🚀 Начать первый круг
+                    </button>
+                    <div id="recalculateHint" style="margin-top: 10px; font-size: 14px; color: #6c757d; display: none;">
+                        ⚠️ При пересчете все данные последующих кругов будут сброшены
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Круг 1 -->
+        <div id="round1" class="tab-content">
+            <h2>🥇 Первый круг</h2>
+            <div id="round1Content"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-success btn-lg" id="startRound2" onclick="startSecondRound()" disabled>
+                    ➡️ Начать второй круг
+                </button>
+                <div id="round2Hint" style="margin-top: 10px; font-size: 14px; color: #6c757d; display: none;">
+                    ⚠️ При пересчете все данные последующих кругов будут сброшены
+                </div>
+            </div>
+        </div>
+
+        <!-- Круг 2 -->
+        <div id="round2" class="tab-content">
+            <h2>🥈 Второй круг (корректировочный)</h2>
+            <div id="round2Content"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-success btn-lg" id="startRound3" onclick="startThirdRound()" disabled>
+                    ➡️ Начать третий круг
+                </button>
+                <div id="round3Hint" style="margin-top: 10px; font-size: 14px; color: #6c757d; display: none;">
+                    ⚠️ При пересчете все данные последующих кругов будут сброшены
+                </div>
+            </div>
+        </div>
+
+        <!-- Круг 3 -->
+        <div id="round3" class="tab-content">
+            <h2>🥉 Третий круг (финальный)</h2>
+            <div id="round3Content"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-success btn-lg" id="showResults" onclick="calculateFinalResults()" disabled>
+                    🏆 Подвести итоги
+                </button>
+            </div>
+        </div>
+
+        <!-- Итоги -->
+        <div id="results" class="tab-content">
+            <h2>🏆 Итоги турнира</h2>
+            <div id="finalResults"></div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let players = [];
+        let groups = [];
+        let currentRound = 0;
+        let roundScores = [0, 15, 11, 15]; // [0, круг1, круг2, круг3]
+        let tournamentStarted = false;
+
+        // Переключение вкладок
+        function showTab(event, tabName) {
+            // Скрыть все вкладки
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+            
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Показать выбранную вкладку
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Добавить игрока
+        function addPlayer() {
+            if (tournamentStarted) return;
+            
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                alert('Введите имя игрока!');
+                return;
+            }
+            
+            if (players.find(p => p.name === name)) {
+                alert('Игрок с таким именем уже существует!');
+                return;
+            }
+            
+            const genderRadio = document.querySelector('input[name="playerGender"]:checked');
+            const gender = genderRadio ? genderRadio.value : 'male';
+            
+            players.push({
+                id: Date.now(),
+                name: name,
+                gender: gender,
+                group: null,
+                scores: [[], [], []], // очки по кругам
+                totalScore: 0
+            });
+            
+            document.getElementById('playerName').value = '';
+            // Сбросить радиокнопки на мужской пол по умолчанию
+            document.querySelector('input[name="playerGender"][value="male"]').checked = true;
+            updatePlayersList();
+            updateStartButton();
+            saveToStorage();
+        }
+
+        // Удалить игрока
+        function removePlayer(id) {
+            if (tournamentStarted) return;
+            
+            players = players.filter(p => p.id !== id);
+            updatePlayersList();
+            updateStartButton();
+            saveToStorage();
+        }
+
+        // Изменить пол игрока
+        function changePlayerGender(playerId, gender) {
+            if (tournamentStarted) return;
+            
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                player.gender = gender;
+                updateGroupsPreviewIfVisible();
+                saveToStorage();
+            }
+        }
+
+        // Изменить имя игрока
+        function changePlayerName(playerId, newName) {
+            if (tournamentStarted) return;
+            
+            const trimmedName = newName.trim();
+            if (!trimmedName) {
+                alert('Имя игрока не может быть пустым!');
+                updatePlayersList();
+                return;
+            }
+            
+            // Проверить уникальность имени
+            const existingPlayer = players.find(p => p.name === trimmedName && p.id !== playerId);
+            if (existingPlayer) {
+                alert('Игрок с таким именем уже существует!');
+                updatePlayersList();
+                return;
+            }
+            
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                player.name = trimmedName;
+                updateGroupsPreviewIfVisible();
+                saveToStorage();
+            }
+        }
+
+        // Обновить список игроков
+        function updatePlayersList() {
+            const container = document.getElementById('playersList');
+            const count = document.getElementById('playerCount');
+            
+            count.textContent = players.length;
+            
+            if (players.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6c757d;">Игроки не добавлены</p>';
+                return;
+            }
+            
+            container.innerHTML = players.map(player => `
+                <div class="player-item">
+                    ${!tournamentStarted ? `
+                        <input type="text" value="${player.name}" style="flex: 1; border: 1px solid #dee2e6; border-radius: 4px; padding: 5px;" 
+                               onchange="changePlayerName(${player.id}, this.value)" onblur="this.style.backgroundColor = ''">
+                    ` : `<span style="flex: 1;">${player.name}</span>`}
+                    ${!tournamentStarted ? `
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <label style="margin: 0; font-size: 12px;">
+                                <input type="radio" name="gender_${player.id}" value="male" ${player.gender === 'male' ? 'checked' : ''} 
+                                       onchange="changePlayerGender(${player.id}, 'male')" style="margin-right: 3px;">
+                                ♂
+                            </label>
+                            <label style="margin: 0; font-size: 12px;">
+                                <input type="radio" name="gender_${player.id}" value="female" ${player.gender === 'female' ? 'checked' : ''} 
+                                       onchange="changePlayerGender(${player.id}, 'female')" style="margin-right: 3px;">
+                                ♀
+                            </label>
+                            <button class="btn" style="padding: 5px 10px; font-size: 14px;" onclick="removePlayer(${player.id})">Удалить</button>
+                        </div>
+                    ` : `<span>${player.gender === 'male' ? '♂' : '♀'}</span>`}
+                </div>
+            `).join('');
+        }
+
+        // Обновить кнопки
+        function updateStartButton() {
+            const generateBtn = document.getElementById('generateGroups');
+            const startBtn = document.getElementById('startTournament');
+            const canGenerateGroups = players.length >= 5 && players.length % 5 === 0 && !tournamentStarted;
+            const canStartTournament = groups.length > 0 && !tournamentStarted;
+            
+            // Кнопка генерации групп
+            if (generateBtn) {
+                generateBtn.disabled = !canGenerateGroups;
+                
+                if (players.length < 5) {
+                    generateBtn.textContent = `🎲 Нужно минимум 5 игроков (сейчас: ${players.length})`;
+                } else if (players.length % 5 !== 0) {
+                    generateBtn.textContent = `🎲 Количество должно быть кратно 5 (сейчас: ${players.length})`;
+                } else if (tournamentStarted) {
+                    generateBtn.textContent = `🎲 Турнир уже начат`;
+                } else {
+                    generateBtn.textContent = `🎲 Сгенерировать группы`;
+                }
+            }
+            
+            // Кнопка старта турнира
+            if (startBtn) {
+                startBtn.disabled = !canStartTournament;
+                updateButtonTexts();
+            }
+            
+            // Скрыть группы если игроков недостаточно
+            if (!canGenerateGroups && !tournamentStarted) {
+                hideGroupsPreview();
+            }
+        }
+
+        // Создать группы случайным образом с учетом пола
+        function createRandomGroups() {
+            const groupSize = 5;
+            const numGroups = Math.floor(players.length / groupSize);
+            
+            // Проверка что количество игроков кратно 5
+            if (players.length % groupSize !== 0) {
+                alert(`Количество игроков должно быть кратно ${groupSize}. Сейчас: ${players.length}`);
+                return;
+            }
+            
+            // Перемешать всех игроков
+            const shuffledPlayers = [...players].sort(() => Math.random() - 0.5);
+            const males = shuffledPlayers.filter(p => p.gender === 'male');
+            const females = shuffledPlayers.filter(p => p.gender === 'female');
+            
+            groups = [];
+            
+            // Создать пустые группы
+            for (let i = 0; i < numGroups; i++) {
+                groups.push({
+                    number: i + 1,
+                    players: []
+                });
+            }
+            
+            // Новый алгоритм: сначала распределяем по одному игроку в каждую группу, 
+            // затем повторяем процесс до заполнения всех групп
+            let maleIndex = 0;
+            let femaleIndex = 0;
+            
+            // Заполняем группы по кругу
+            for (let round = 0; round < groupSize; round++) {
+                for (let groupIndex = 0; groupIndex < numGroups; groupIndex++) {
+                    // Определяем, кого добавить в эту позицию
+                    // Стараемся поддерживать баланс полов в каждой группе
+                    const currentGroup = groups[groupIndex];
+                    const malesInGroup = currentGroup.players.filter(p => p.gender === 'male').length;
+                    const femalesInGroup = currentGroup.players.filter(p => p.gender === 'female').length;
+                    
+                    let playerToAdd = null;
+                    
+                    // Если есть и мужчины и женщины
+                    if (maleIndex < males.length && femaleIndex < females.length) {
+                        // Добавляем того пола, которого меньше в группе
+                        if (malesInGroup <= femalesInGroup && maleIndex < males.length) {
+                            playerToAdd = males[maleIndex++];
+                        } else if (femaleIndex < females.length) {
+                            playerToAdd = females[femaleIndex++];
+                        } else if (maleIndex < males.length) {
+                            playerToAdd = males[maleIndex++];
+                        }
+                    } else if (maleIndex < males.length) {
+                        // Остались только мужчины
+                        playerToAdd = males[maleIndex++];
+                    } else if (femaleIndex < females.length) {
+                        // Остались только женщины
+                        playerToAdd = females[femaleIndex++];
+                    }
+                    
+                    if (playerToAdd) {
+                        currentGroup.players.push(playerToAdd);
+                        playerToAdd.group = groupIndex + 1;
+                    }
+                }
+            }
+            
+            // Проверить что все группы имеют правильный размер
+            groups.forEach((group, index) => {
+                if (group.players.length !== groupSize) {
+                    console.error(`Группа ${index + 1} имеет ${group.players.length} игроков вместо ${groupSize}`);
+                }
+            });
+            
+            // Финальное перемешивание внутри каждой группы
+            groups.forEach(group => {
+                group.players.sort(() => Math.random() - 0.5);
+            });
+            
+            console.log('Создано групп:', groups.length);
+            groups.forEach((group, index) => {
+                const males = group.players.filter(p => p.gender === 'male').length;
+                const females = group.players.filter(p => p.gender === 'female').length;
+                console.log(`Группа ${index + 1}: ${group.players.length} игроков (${males}♂, ${females}♀)`);
+            });
+        }
+
+        // Создать группы по очкам (для 2 круга - по общим очкам)
+        function createGroupsByScore() {
+            // Сортируем всех игроков по общему количеству очков (по убыванию)
+            const sortedPlayers = [...players].sort((a, b) => b.totalScore - a.totalScore);
+            
+            const groupSize = 5;
+            const numGroups = Math.floor(players.length / groupSize);
+            
+            // Проверка что количество игроков кратно 5
+            if (players.length % groupSize !== 0) {
+                console.error(`Количество игроков должно быть кратно ${groupSize}. Сейчас: ${players.length}`);
+                return;
+            }
+            
+            groups = [];
+            
+            // Создать пустые группы
+            for (let i = 0; i < numGroups; i++) {
+                groups.push({
+                    number: i + 1,
+                    players: []
+                });
+            }
+            
+            // Распределить игроков по группам согласно рейтингу:
+            // Лучшие 5 в группу 1, следующие 5 в группу 2, и так далее
+            sortedPlayers.forEach((player, index) => {
+                const groupIndex = Math.floor(index / groupSize);
+                if (groupIndex < numGroups) {
+                    groups[groupIndex].players.push(player);
+                    player.group = groupIndex + 1;
+                }
+            });
+            
+            // Проверить что все группы имеют правильный размер
+            groups.forEach((group, index) => {
+                if (group.players.length !== groupSize) {
+                    console.error(`Группа ${index + 1} имеет ${group.players.length} игроков вместо ${groupSize}`);
+                }
+            });
+        }
+
+        // Создать группы по очкам только за второй круг (для 3 круга)
+        function createGroupsByRound2Score() {
+            // Подсчитать очки только за второй круг для каждого игрока
+            const playersWithRound2Score = players.map(player => {
+                const round2Scores = player.scores[1] || []; // индекс 1 = второй круг
+                const round2Total = round2Scores.reduce((sum, score) => {
+                    if (score === '' || score === undefined || score === null) return sum;
+                    const numScore = typeof score === 'number' ? score : parseInt(score);
+                    return sum + (isNaN(numScore) ? 0 : numScore);
+                }, 0);
+                
+                return {
+                    ...player,
+                    round2Score: round2Total
+                };
+            });
+            
+            // Сортируем игроков по очкам за второй круг (по убыванию)
+            const sortedPlayers = playersWithRound2Score.sort((a, b) => b.round2Score - a.round2Score);
+            
+            const groupSize = 5;
+            const numGroups = Math.floor(players.length / groupSize);
+            
+            // Проверка что количество игроков кратно 5
+            if (players.length % groupSize !== 0) {
+                console.error(`Количество игроков должно быть кратно ${groupSize}. Сейчас: ${players.length}`);
+                return;
+            }
+            
+            groups = [];
+            
+            // Создать пустые группы
+            for (let i = 0; i < numGroups; i++) {
+                groups.push({
+                    number: i + 1,
+                    players: []
+                });
+            }
+            
+            // Распределить игроков по группам согласно рейтингу за второй круг:
+            // Лучшие 5 в группу 1, следующие 5 в группу 2, и так далее
+            sortedPlayers.forEach((playerWithScore, index) => {
+                const groupIndex = Math.floor(index / groupSize);
+                if (groupIndex < numGroups) {
+                    const originalPlayer = players.find(p => p.id === playerWithScore.id);
+                    groups[groupIndex].players.push(originalPlayer);
+                    originalPlayer.group = groupIndex + 1;
+                }
+            });
+            
+            // Проверить что все группы имеют правильный размер
+            groups.forEach((group, index) => {
+                if (group.players.length !== groupSize) {
+                    console.error(`Группа ${index + 1} имеет ${group.players.length} игроков вместо ${groupSize}`);
+                }
+            });
+        }
+
+        // Начать первый круг
+        function startFirstRound() {
+            const isRecalculation = tournamentStarted;
+            
+            if (isRecalculation) {
+                if (!confirm('При пересчете все данные текущего и последующих кругов будут сброшены. Продолжить?')) {
+                    return;
+                }
+                // Сбросить данные кругов
+                players.forEach(player => {
+                    player.scores = [[], [], []];
+                    player.totalScore = 0;
+                });
+                currentRound = 0;
+                
+                // Заблокировать последующие вкладки
+                document.getElementById('round2Tab').disabled = true;
+                document.getElementById('round3Tab').disabled = true;
+                document.getElementById('resultsTab').disabled = true;
+            }
+            
+            tournamentStarted = true;
+            currentRound = 1;
+            
+            // Получить настройки очков
+            roundScores[1] = parseInt(document.getElementById('round1Score').value);
+            roundScores[2] = parseInt(document.getElementById('round2Score').value);
+            roundScores[3] = parseInt(document.getElementById('round3Score').value);
+            
+            // Создать группы только если они еще не созданы (не из предпросмотра)
+            if (groups.length === 0) {
+                createRandomGroups();
+            }
+            renderRoundTable(1);
+            
+            // Активировать вкладку первого круга
+            document.getElementById('round1Tab').disabled = false;
+            document.getElementById('round1Tab').click();
+            
+            // Заблокировать настройки игроков
+            document.getElementById('playerName').disabled = true;
+            
+            // Скрыть предпросмотр групп
+            document.getElementById('groupsPreview').style.display = 'none';
+            
+            updatePlayersList();
+            updateButtonTexts();
+            updateStartButton();
+            saveToStorage();
+        }
+
+        // Начать второй круг
+        function startSecondRound() {
+            const isRecalculation = currentRound >= 2;
+            
+            if (isRecalculation) {
+                if (!confirm('При пересчете все данные текущего и последующих кругов будут сброшены. Продолжить?')) {
+                    return;
+                }
+                // Сбросить данные 2 и 3 кругов
+                players.forEach(player => {
+                    player.scores[1] = [];
+                    player.scores[2] = [];
+                });
+                
+                // Заблокировать последующие вкладки
+                document.getElementById('round3Tab').disabled = true;
+                document.getElementById('resultsTab').disabled = true;
+            }
+            
+            currentRound = 2;
+            calculateTotalScores();
+            createGroupsByScore();
+            renderRoundTable(2);
+            
+            document.getElementById('round2Tab').disabled = false;
+            document.getElementById('round2Tab').click();
+            updateButtonTexts();
+            saveToStorage();
+        }
+
+        // Начать третий круг
+        function startThirdRound() {
+            const isRecalculation = currentRound >= 3;
+            
+            if (isRecalculation) {
+                if (!confirm('При пересчете все данные текущего и последующих кругов будут сброшены. Продолжить?')) {
+                    return;
+                }
+                // Сбросить данные 3 круга
+                players.forEach(player => {
+                    player.scores[2] = [];
+                });
+                
+                // Заблокировать итоги
+                document.getElementById('resultsTab').disabled = true;
+            }
+            
+            currentRound = 3;
+            calculateTotalScores();
+            // Для третьего круга используем только очки за второй круг
+            createGroupsByRound2Score();
+            renderRoundTable(3);
+            
+            document.getElementById('round3Tab').disabled = false;
+            document.getElementById('round3Tab').click();
+            updateButtonTexts();
+            saveToStorage();
+        }
+
+        // Рендер таблицы для круга
+        function renderRoundTable(round) {
+            const container = document.getElementById(`round${round}Content`);
+            const maxScore = roundScores[round];
+            
+            let html = '';
+            
+            groups.forEach(group => {
+                html += `
+                    <div class="group-header">
+                        Группа ${group.number} (до ${maxScore} очков)
+                    </div>
+                    <table class="round-table">
+                        <thead>
+                            <tr>
+                                <th>Игрок</th>
+                `;
+                
+                // Добавить колонки для предыдущих кругов
+                if (round >= 2) {
+                    html += `<th>Круг 1</th>`;
+                }
+                if (round >= 3) {
+                    html += `<th>Круг 2</th>`;
+                }
+                
+                // Добавить колонки для текущего круга
+                html += `
+                                <th>Игра 1</th>
+                                <th>Игра 2</th>
+                                <th>Игра 3</th>
+                                <th>Игра 4</th>
+                                <th>Сумма</th>
+                                <th>Место</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                group.players.forEach(player => {
+                    html += `
+                        <tr>
+                            <td><strong>${player.name}</strong></td>
+                    `;
+                    
+                    // Добавить очки за предыдущие круги
+                    if (round >= 2) {
+                        const round1Total = (player.scores[0] || []).reduce((sum, score) => {
+                            if (score === '' || score === undefined || score === null) return sum;
+                            const numScore = typeof score === 'number' ? score : parseInt(score);
+                            return sum + (isNaN(numScore) ? 0 : numScore);
+                        }, 0);
+                        html += `<td style="background: #e3f2fd; font-weight: bold;">${round1Total}</td>`;
+                    }
+                    
+                    if (round >= 3) {
+                        const round2Total = (player.scores[1] || []).reduce((sum, score) => {
+                            if (score === '' || score === undefined || score === null) return sum;
+                            const numScore = typeof score === 'number' ? score : parseInt(score);
+                            return sum + (isNaN(numScore) ? 0 : numScore);
+                        }, 0);
+                        html += `<td style="background: #e8f5e8; font-weight: bold;">${round2Total}</td>`;
+                    }
+                    
+                    // Добавить поля для ввода очков текущего круга
+                    html += `
+                            <td><input type="number" class="score-input" value="${player.scores[round-1][0] || ''}" 
+                                onchange="updatePlayerScore(${player.id}, ${round-1}, 0, this.value)" min="0" max="${maxScore}"></td>
+                            <td><input type="number" class="score-input" value="${player.scores[round-1][1] || ''}" 
+                                onchange="updatePlayerScore(${player.id}, ${round-1}, 1, this.value)" min="0" max="${maxScore}"></td>
+                            <td><input type="number" class="score-input" value="${player.scores[round-1][2] || ''}" 
+                                onchange="updatePlayerScore(${player.id}, ${round-1}, 2, this.value)" min="0" max="${maxScore}"></td>
+                            <td><input type="number" class="score-input" value="${player.scores[round-1][3] || ''}" 
+                                onchange="updatePlayerScore(${player.id}, ${round-1}, 3, this.value)" min="0" max="${maxScore}"></td>
+                            <td class="total-score" id="total_${player.id}_${round}">0</td>
+                            <td id="place_${player.id}_${round}">-</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                        </tbody>
+                    </table>
+                `;
+            });
+            
+            container.innerHTML = html;
+            updateRoundTotals(round);
+        }
+
+        // Обновить очки игрока
+        function updatePlayerScore(playerId, roundIndex, gameIndex, value) {
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+            
+            // Инициализировать массив если нужно
+            if (!player.scores[roundIndex]) {
+                player.scores[roundIndex] = [];
+            }
+            
+            // Валидация значения
+            if (value === '' || value === null || value === undefined) {
+                player.scores[roundIndex][gameIndex] = '';
+            } else {
+                const numValue = parseInt(value);
+                const maxScore = roundScores[roundIndex + 1]; // roundScores[1,2,3] для кругов 0,1,2
+                
+                // Проверка диапазона
+                if (isNaN(numValue) || numValue < 0) {
+                    alert(`Очки должны быть числом от 0 до ${maxScore}`);
+                    // Восстановить предыдущее значение
+                    const input = document.querySelector(`input[onchange*="updatePlayerScore(${playerId}, ${roundIndex}, ${gameIndex}"]`);
+                    if (input) {
+                        input.value = player.scores[roundIndex][gameIndex] || '';
+                    }
+                    return;
+                } else if (numValue > maxScore) {
+                    alert(`Очки не могут превышать ${maxScore} для этого круга`);
+                    // Восстановить предыдущее значение
+                    const input = document.querySelector(`input[onchange*="updatePlayerScore(${playerId}, ${roundIndex}, ${gameIndex}"]`);
+                    if (input) {
+                        input.value = player.scores[roundIndex][gameIndex] || '';
+                    }
+                    return;
+                }
+                
+                player.scores[roundIndex][gameIndex] = numValue;
+            }
+            
+            updateRoundTotals(roundIndex + 1);
+            checkRoundCompletion(roundIndex + 1);
+            saveToStorage();
+        }
+
+        // Обновить суммы и места в круге
+        function updateRoundTotals(round) {
+            if (!groups || groups.length === 0) {
+                console.warn('updateRoundTotals: нет групп для обновления');
+                return;
+            }
+            
+            groups.forEach(group => {
+                if (!group.players || group.players.length === 0) {
+                    console.warn(`updateRoundTotals: нет игроков в группе ${group.number}`);
+                    return;
+                }
+                
+                // Подсчитать суммы для каждого игрока в группе
+                const groupScores = group.players.map(player => {
+                    // Инициализировать массив scores если нужно
+                    if (!player.scores || !Array.isArray(player.scores)) {
+                        player.scores = [[], [], []];
+                    }
+                    if (!player.scores[round-1] || !Array.isArray(player.scores[round-1])) {
+                        player.scores[round-1] = [];
+                    }
+                    
+                    const roundScores = player.scores[round-1];
+                    const sum = roundScores.reduce((total, score) => {
+                        // Учитываем только заполненные поля (не пустые строки)
+                        if (score === '' || score === undefined || score === null) {
+                            return total;
+                        }
+                        const numScore = typeof score === 'number' ? score : parseInt(score);
+                        return total + (isNaN(numScore) ? 0 : numScore);
+                    }, 0);
+                    return { player, sum };
+                });
+                
+                // Сортировать по убыванию очков
+                groupScores.sort((a, b) => b.sum - a.sum);
+                
+                // Обновить отображение
+                groupScores.forEach((item, index) => {
+                    const totalCell = document.getElementById(`total_${item.player.id}_${round}`);
+                    const placeCell = document.getElementById(`place_${item.player.id}_${round}`);
+                    
+                    if (totalCell) totalCell.textContent = item.sum;
+                    if (placeCell) {
+                        const place = index + 1;
+                        placeCell.textContent = place;
+                        
+                        // Убрано цветовое выделение мест
+                    }
+                });
+            });
+        }
+
+        // Проверить завершение круга
+        function checkRoundCompletion(round) {
+            // Проверяем только если есть группы
+            if (!groups || groups.length === 0) {
+                return;
+            }
+            
+            const allScoresFilled = groups.every(group => 
+                group.players.every(player => {
+                    const roundScores = player.scores[round-1] || [];
+                    return roundScores.length >= 4 && roundScores.slice(0, 4).every(score => {
+                        return score !== undefined && score !== null && score !== '' && !isNaN(score) && parseInt(score) >= 0;
+                    });
+                })
+            );
+            
+            const buttonId = round === 1 ? 'startRound2' : round === 2 ? 'startRound3' : 'showResults';
+            const button = document.getElementById(buttonId);
+            if (button) {
+                button.disabled = !allScoresFilled;
+            }
+        }
+
+        // Подсчитать общие очки
+        function calculateTotalScores() {
+            players.forEach(player => {
+                let total = 0;
+                for (let round = 0; round < currentRound; round++) {
+                    const roundScores = player.scores[round] || [];
+                    total += roundScores.reduce((sum, score) => {
+                        // Учитываем только заполненные поля (не пустые строки)
+                        if (score === '' || score === undefined || score === null) {
+                            return sum;
+                        }
+                        const numScore = typeof score === 'number' ? score : parseInt(score);
+                        return sum + (isNaN(numScore) ? 0 : numScore);
+                    }, 0);
+                }
+                player.totalScore = total;
+            });
+        }
+
+        // Подвести итоги
+        function calculateFinalResults() {
+            const container = document.getElementById('finalResults');
+            let html = '<h3>🏆 Финальные результаты по группам (только 3 круг):</h3><div class="final-results">';
+            
+            groups.forEach(group => {
+                // Подсчитать очки только за третий круг для каждого игрока
+                const playersWithRound3Score = group.players.map(player => {
+                    const round3Total = (player.scores[2] || []).reduce((sum, score) => {
+                        if (score === '' || score === undefined || score === null) return sum;
+                        const numScore = typeof score === 'number' ? score : parseInt(score);
+                        return sum + (isNaN(numScore) ? 0 : numScore);
+                    }, 0);
+                    
+                    return {
+                        ...player,
+                        round3Score: round3Total
+                    };
+                });
+                
+                // Сортировать игроков в группе по очкам третьего круга
+                const sortedPlayers = playersWithRound3Score.sort((a, b) => b.round3Score - a.round3Score);
+                
+                html += `
+                    <div class="group-result">
+                        <div class="group-header">Группа ${group.number}</div>
+                        <table class="round-table">
+                            <thead>
+                                <tr>
+                                    <th>Игрок</th>
+                                    <th>Итого</th>
+                                    <th>Круг 1</th>
+                                    <th>Круг 2</th>
+                                    <th>Круг 3</th>
+                                    <th>Место</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                sortedPlayers.forEach((playerData, index) => {
+                    const player = playerData;
+                    const round1Total = (player.scores[0] || []).reduce((sum, score) => {
+                        if (score === '' || score === undefined || score === null) return sum;
+                        const numScore = typeof score === 'number' ? score : parseInt(score);
+                        return sum + (isNaN(numScore) ? 0 : numScore);
+                    }, 0);
+                    const round2Total = (player.scores[1] || []).reduce((sum, score) => {
+                        if (score === '' || score === undefined || score === null) return sum;
+                        const numScore = typeof score === 'number' ? score : parseInt(score);
+                        return sum + (isNaN(numScore) ? 0 : numScore);
+                    }, 0);
+                    const round3Total = player.round3Score;
+                    const totalAllRounds = round1Total + round2Total + round3Total;
+                    
+                    const place = index + 1;
+                    const placeEmoji = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : place;
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${player.name}</strong></td>
+                            <td>${totalAllRounds}</td>
+                            <td>${round1Total}</td>
+                            <td>${round2Total}</td>
+                            <td style="background: #28a745; color: white; font-weight: bold;">${round3Total}</td>
+                            <td><strong>${placeEmoji}</strong></td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+            
+            document.getElementById('resultsTab').disabled = false;
+            document.getElementById('resultsTab').click();
+            saveToStorage();
+        }
+
+        // Сохранение в localStorage
+        function saveToStorage() {
+            const data = {
+                players,
+                groups,
+                currentRound,
+                roundScores,
+                tournamentStarted,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('volleyball-tournament', JSON.stringify(data));
+        }
+
+        // Загрузка из localStorage
+        function loadFromStorage() {
+            try {
+                const data = localStorage.getItem('volleyball-tournament');
+                if (!data) return false;
+                
+                const parsed = JSON.parse(data);
+                players = parsed.players || [];
+                groups = parsed.groups || [];
+                currentRound = parsed.currentRound || 0;
+                roundScores = parsed.roundScores || [0, 15, 11, 15];
+                tournamentStarted = parsed.tournamentStarted || false;
+                
+                // Добавить поле gender для старых данных
+                players.forEach(player => {
+                    if (!player.gender) {
+                        player.gender = 'male'; // по умолчанию мужской пол для старых данных
+                    }
+                    // Инициализировать массив scores если он отсутствует
+                    if (!player.scores || !Array.isArray(player.scores)) {
+                        player.scores = [[], [], []];
+                    }
+                    // Убедиться что все 3 круга инициализированы
+                    for (let i = 0; i < 3; i++) {
+                        if (!player.scores[i] || !Array.isArray(player.scores[i])) {
+                            player.scores[i] = [];
+                        }
+                    }
+                });
+                
+                return true;
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                return false;
+            }
+        }
+
+        // Очистить все данные
+        function clearAll() {
+            if (confirm('Вы уверены, что хотите очистить все данные турнира?')) {
+                // Очистить localStorage
+                localStorage.removeItem('volleyball-tournament');
+                
+                // Сбросить все переменные
+                players = [];
+                groups = [];
+                currentRound = 0;
+                roundScores = [0, 15, 11, 15];
+                tournamentStarted = false;
+                
+                // Обновить интерфейс
+                updatePlayersList();
+                updateStartButton();
+                updateButtonTexts();
+                
+                // Заблокировать все вкладки кроме настройки
+                document.getElementById('round1Tab').disabled = true;
+                document.getElementById('round2Tab').disabled = true;
+                document.getElementById('round3Tab').disabled = true;
+                document.getElementById('resultsTab').disabled = true;
+                
+                // Разблокировать поля настроек
+                document.getElementById('playerName').disabled = false;
+                document.getElementById('round1Score').disabled = false;
+                document.getElementById('round2Score').disabled = false;
+                document.getElementById('round3Score').disabled = false;
+                
+                // Сбросить радиокнопки пола
+                document.querySelector('input[name="playerGender"][value="male"]').checked = true;
+                
+                // Сбросить значения настроек
+                document.getElementById('round1Score').value = 15;
+                document.getElementById('round2Score').value = 11;
+                document.getElementById('round3Score').value = 15;
+                
+                // Очистить содержимое вкладок
+                document.getElementById('round1Content').innerHTML = '';
+                document.getElementById('round2Content').innerHTML = '';
+                document.getElementById('round3Content').innerHTML = '';
+                document.getElementById('finalResults').innerHTML = '';
+                
+                // Скрыть предпросмотр групп
+                document.getElementById('groupsPreview').style.display = 'none';
+                
+                // Перейти на вкладку настройки
+                document.querySelector('.tab.active').classList.remove('active');
+                document.querySelector('.tab-content.active').classList.remove('active');
+                document.querySelector('.tab').classList.add('active');
+                document.getElementById('setup').classList.add('active');
+                
+                alert('Все данные турнира очищены!');
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('load', function() {
+            if (loadFromStorage()) {
+                updatePlayersList();
+                updateStartButton();
+                
+                // Восстановить состояние интерфейса
+                if (tournamentStarted) {
+                    document.getElementById('playerName').disabled = true;
+                    
+                    document.getElementById('round1Score').value = roundScores[1];
+                    document.getElementById('round2Score').value = roundScores[2];
+                    document.getElementById('round3Score').value = roundScores[3];
+                    
+                    if (currentRound >= 1) {
+                        document.getElementById('round1Tab').disabled = false;
+                        renderRoundTable(1);
+                        checkRoundCompletion(1);
+                    }
+                    if (currentRound >= 2) {
+                        document.getElementById('round2Tab').disabled = false;
+                        renderRoundTable(2);
+                        checkRoundCompletion(2);
+                    }
+                    if (currentRound >= 3) {
+                        document.getElementById('round3Tab').disabled = false;
+                        renderRoundTable(3);
+                        checkRoundCompletion(3);
+                    }
+                }
+                
+                updateButtonTexts();
+                
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.innerHTML = '✅ Данные турнира восстановлены из сохранения!';
+                document.querySelector('.container').insertBefore(notification, document.querySelector('.tabs'));
+                setTimeout(() => notification.remove(), 5000);
+            }
+        });
+
+        // Автосохранение при закрытии
+        window.addEventListener('beforeunload', saveToStorage);
+        
+        // Обновить тексты кнопок
+        function updateButtonTexts() {
+            const startBtn = document.getElementById('startTournament');
+            const round2Btn = document.getElementById('startRound2');
+            const round3Btn = document.getElementById('startRound3');
+            const recalculateHint = document.getElementById('recalculateHint');
+            const round2Hint = document.getElementById('round2Hint');
+            const round3Hint = document.getElementById('round3Hint');
+            
+            if (tournamentStarted) {
+                startBtn.textContent = '🔄 Пересчитать первый круг';
+                recalculateHint.style.display = 'block';
+            } else {
+                startBtn.textContent = `🚀 Начать первый круг (${players.length} игроков)`;
+                recalculateHint.style.display = 'none';
+            }
+            
+            if (currentRound >= 2) {
+                round2Btn.textContent = '🔄 Пересчитать второй круг';
+                round2Hint.style.display = 'block';
+            } else {
+                round2Btn.textContent = '➡️ Начать второй круг';
+                round2Hint.style.display = 'none';
+            }
+            
+            if (currentRound >= 3) {
+                round3Btn.textContent = '🔄 Пересчитать третий круг';
+                round3Hint.style.display = 'block';
+            } else {
+                round3Btn.textContent = '➡️ Начать третий круг';
+                round3Hint.style.display = 'none';
+            }
+        }
+
+        // Сгенерировать группы (по кнопке)
+        function generateGroups() {
+            if (tournamentStarted) return;
+            if (players.length < 5 || players.length % 5 !== 0) return;
+            
+            // Создать группы
+            createRandomGroups();
+            renderGroupsPreview();
+            
+            // Обновить состояние кнопок
+            updateStartButton();
+        }
+
+        // Обновить предпросмотр групп если он видим
+        function updateGroupsPreviewIfVisible() {
+            const preview = document.getElementById('groupsPreview');
+            if (preview.style.display !== 'none' && groups.length > 0) {
+                renderGroupsPreview();
+            }
+        }
+
+        // Отрендерить предпросмотр групп
+        function renderGroupsPreview() {
+            const preview = document.getElementById('groupsPreview');
+            const content = document.getElementById('groupsPreviewContent');
+            
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">';
+            
+            groups.forEach(group => {
+                html += `
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #007bff;">Группа ${group.number}</h4>
+                        <div id="group_${group.number}_players">
+                `;
+                
+                group.players.forEach((player, index) => {
+                    html += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #dee2e6;">
+                            <span>${player.name} ${player.gender === 'male' ? '♂' : '♀'}</span>
+                            <button class="btn" style="padding: 4px 8px; font-size: 12px;" 
+                                    onclick="showSwapOptions(${player.id}, ${group.number})">Переместить</button>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            content.innerHTML = html;
+            preview.style.display = 'block';
+        }
+
+        // Скрыть предпросмотр групп
+        function hideGroupsPreview() {
+            document.getElementById('groupsPreview').style.display = 'none';
+            // Очистить временные группы
+            groups = [];
+            updateStartButton();
+        }
+
+        // Пересоздать группы
+        function regenerateGroups() {
+            createRandomGroups();
+            renderGroupsPreview();
+            updateStartButton();
+        }
+
+
+
+        // Показать варианты для перемещения игрока
+        function showSwapOptions(playerId, currentGroupNumber) {
+            const currentPlayer = players.find(p => p.id === playerId);
+            if (!currentPlayer) return;
+            
+            // Собрать все другие группы
+            const otherGroups = groups.filter(group => group.number !== currentGroupNumber);
+            
+            if (otherGroups.length === 0) {
+                alert('Нет других групп для перемещения!');
+                return;
+            }
+            
+            // Создать простой список групп
+            let options = `Переместить ${currentPlayer.name} в группу:\n\n`;
+            otherGroups.forEach(group => {
+                options += `${group.number}. Группа ${group.number}\n`;
+            });
+            
+            const choice = prompt(options + '\nВведите номер группы:');
+            if (!choice || isNaN(choice)) return;
+            
+            const targetGroupNumber = parseInt(choice);
+            const targetGroup = otherGroups.find(g => g.number === targetGroupNumber);
+            
+            if (!targetGroup) {
+                alert('Неверный номер группы!');
+                return;
+            }
+            
+            movePlayerToGroup(playerId, currentGroupNumber, targetGroupNumber);
+        }
+
+        // Переместить игрока в другую группу
+        function movePlayerToGroup(playerId, fromGroupNumber, toGroupNumber) {
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+            
+            // Найти исходную и целевую группы
+            const fromGroup = groups.find(g => g.number === fromGroupNumber);
+            const toGroup = groups.find(g => g.number === toGroupNumber);
+            
+            if (!fromGroup || !toGroup) return;
+            
+            // Найти индекс игрока в исходной группе
+            const playerIndex = fromGroup.players.findIndex(p => p.id === playerId);
+            if (playerIndex === -1) return;
+            
+            // Удалить игрока из исходной группы
+            fromGroup.players.splice(playerIndex, 1);
+            
+            // Добавить игрока в целевую группу
+            toGroup.players.push(player);
+            
+            // Обновить номер группы у игрока
+            player.group = toGroupNumber;
+            
+            // Обновить отображение
+            renderGroupsPreview();
+            
+            console.log(`Игрок ${player.name} перемещен из группы ${fromGroupNumber} в группу ${toGroupNumber}`);
+            
+            // Показать текущее состояние групп
+            groups.forEach(group => {
+                const maleCount = group.players.filter(p => p.gender === 'male').length;
+                const femaleCount = group.players.filter(p => p.gender === 'female').length;
+                console.log(`Группа ${group.number}: ${group.players.length} игроков (${maleCount}♂, ${femaleCount}♀)`);
+            });
+        }
+        
+        // Поменять местами двух игроков (оставлено для совместимости)
+        function swapPlayers(playerId1, playerId2) {
+            const player1 = players.find(p => p.id === playerId1);
+            const player2 = players.find(p => p.id === playerId2);
+            
+            if (!player1 || !player2) return;
+            
+            // Найти группы игроков
+            const group1 = groups.find(g => g.players.some(p => p.id === playerId1));
+            const group2 = groups.find(g => g.players.some(p => p.id === playerId2));
+            
+            if (!group1 || !group2) return;
+            
+            // Найти индексы игроков в группах
+            const index1 = group1.players.findIndex(p => p.id === playerId1);
+            const index2 = group2.players.findIndex(p => p.id === playerId2);
+            
+            // Поменять местами
+            group1.players[index1] = player2;
+            group2.players[index2] = player1;
+            
+            // Обновить номера групп у игроков
+            player1.group = group2.number;
+            player2.group = group1.number;
+            
+            // Обновить отображение
+            renderGroupsPreview();
+        }
+
+        // Инициализация
+        updatePlayersList();
+        updateStartButton();
+        updateButtonTexts();
+    </script>
+</body>
+</html>
